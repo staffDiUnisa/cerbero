@@ -1,0 +1,8 @@
+version: 2
+updates:
+  - {package-ecosystem: uv, directory: "/", schedule: {interval: weekly}}
+  - {package-ecosystem: npm, directory: "/", schedule: {interval: monthly},
+     ignore: [{dependency-name: bootstrap-italia}]}  # follows design-django-theme
+  - {package-ecosystem: docker, directory: "/docker/app", schedule: {interval: monthly}}
+  - {package-ecosystem: docker, directory: "/docker/samba", schedule: {interval: monthly}}
+  - {package-ecosystem: github-actions, directory: "/", schedule: {interval: monthly}}
