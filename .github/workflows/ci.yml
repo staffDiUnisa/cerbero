@@ -13,6 +13,11 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  # pyproject.toml sets python-downloads = "manual" (on falco mise provides Python);
+  # runners have no Python 3.14, so let uv download it here.
+  UV_PYTHON_DOWNLOADS: automatic
+
 jobs:
   lint:
     runs-on: ubuntu-24.04
