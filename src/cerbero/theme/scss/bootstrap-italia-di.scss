@@ -1,0 +1,11 @@
+// Bootstrap Italia compiled with the primary colour of the Dipartimento di Informatica.
+// Output replaces css/bootstrap-italia.min.css of design-django-theme (same static path).
+// Build: `mise run css` (npm run build:css). Keep bootstrap-italia in package.json at the
+// version shipped by design-django-theme.
+
+// #94190a (Rosso DI) in HSB, the colour model Bootstrap Italia uses.
+$primary-h: 6.52;
+$primary-s: 93.24;
+$primary-b: 58.04;
+
+@import "bootstrap-italia/src/scss/bootstrap-italia";

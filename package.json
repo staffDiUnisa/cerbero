@@ -1,0 +1,13 @@
+{
+  "name": "cerbero-theme",
+  "private": true,
+  "description": "Build of Bootstrap Italia with the DI colours (build-time only)",
+  "license": "MIT",
+  "scripts": {
+    "build:css": "sass --load-path=node_modules --style=compressed --no-source-map --quiet-deps --silence-deprecation=import src/cerbero/theme/scss/bootstrap-italia-di.scss src/cerbero/theme/static/css/bootstrap-italia.min.css"
+  },
+  "devDependencies": {
+    "bootstrap-italia": "2.18.1",
+    "sass": "^1.81.0"
+  }
+}
