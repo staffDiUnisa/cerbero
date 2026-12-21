@@ -1,0 +1,95 @@
+# Production on the Proxmox VM. Images come from GHCR (built by CI on tags vX.Y.Z).
+# Secrets are files in /etc/cerbero/secrets (root:root 600), mounted as Compose secrets.
+# Non-secret settings: /etc/cerbero/cerbero.env (see docs/deploy.md).
+name: cerbero
+
+x-app: &app
+  image: ghcr.io/staffdiunisa/cerbero:${CERBERO_VERSION:?set CERBERO_VERSION, e.g. 0.1.0}
+  restart: unless-stopped
+  env_file: /etc/cerbero/cerbero.env
+  environment:
+    DJANGO_SECRET_KEY_FILE: /run/secrets/django_secret_key
+    POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
+    CERBERO_LDAP_BIND_PASSWORD_FILE: /run/secrets/ldap_bind_password
+    EMAIL_HOST_PASSWORD_FILE: /run/secrets/smtp_password
+    POSTGRES_HOST: postgres
+    CELERY_BROKER_URL: redis://valkey:6379/0
+  secrets: [django_secret_key, postgres_password, ldap_bind_password, smtp_password]
+  volumes: ["/etc/cerbero/ldap-ca.pem:/etc/cerbero/ldap-ca.pem:ro"]
+  depends_on:
+    postgres: {condition: service_healthy}
+    valkey: {condition: service_healthy}
+
+services:
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    environment:
+      CERBERO_HOSTNAME: ${CERBERO_HOSTNAME:?set CERBERO_HOSTNAME}
+    volumes:
+      - ./docker/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on: [web]
+    mem_limit: 128m
+
+  web:
+    <<: *app
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz')"]
+      interval: 15s
+    mem_limit: 768m
+
+  worker:
+    <<: *app
+    command: ["celery", "-A", "cerbero", "worker", "-l", "info", "--concurrency", "2"]
+    mem_limit: 512m
+
+  beat:
+    <<: *app
+    command: ["celery", "-A", "cerbero", "beat", "-l", "info", "--schedule", "/tmp/celerybeat-schedule"]
+    mem_limit: 256m
+
+  migrate:
+    <<: *app
+    restart: "no"
+    command: ["python3", "manage.py", "migrate", "--noinput"]
+    profiles: [ops]
+
+  postgres:
+    image: postgres:18
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: cerbero
+      POSTGRES_USER: cerbero
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
+    secrets: [postgres_password]
+    volumes: [pgdata:/var/lib/postgresql]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cerbero -d cerbero"]
+      interval: 5s
+      retries: 20
+    mem_limit: 1g
+
+  valkey:
+    image: valkey/valkey:9
+    restart: unless-stopped
+    command: ["valkey-server", "--appendonly", "yes"]
+    volumes: [valkeydata:/data]
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 5s
+    mem_limit: 256m
+
+secrets:
+  django_secret_key: {file: /etc/cerbero/secrets/django_secret_key}
+  postgres_password: {file: /etc/cerbero/secrets/postgres_password}
+  ldap_bind_password: {file: /etc/cerbero/secrets/ldap_bind_password}
+  smtp_password: {file: /etc/cerbero/secrets/smtp_password}
+
+volumes:
+  pgdata:
+  valkeydata:
+  caddy_data:
+  caddy_config:
