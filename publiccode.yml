@@ -1,0 +1,96 @@
+# publiccode.yml (standard v0.8): https://yml.publiccode.tools
+# Validate before every release, e.g. with publiccode-parser (see CONTRIBUTING.md).
+publiccodeYmlVersion: "0"
+
+name: Cerbero
+url: "https://github.com/staffDiUnisa/cerbero"
+softwareVersion: "0.1.0"
+releaseDate: "2026-12-21"
+platforms:
+  - web
+categories:
+  - identity-management
+developmentStatus: development
+softwareType: "standalone/web"
+
+organisation:
+  # Codice IPA of the Università degli Studi di Salerno (verified on indicepa.gov.it).
+  uri: "urn:x-italian-pa:uni_sa"
+  name: Università degli Studi di Salerno
+
+intendedAudience:
+  scope:
+    - education
+    - research
+  countries:
+    - IT
+
+description:
+  it:
+    localisedName: Cerbero
+    shortDescription: >-
+      Richiesta, approvazione e ciclo di vita degli account Active Directory di un
+      dipartimento universitario, con self-service per gli utenti.
+    longDescription: >-
+      Cerbero sostituisce le richieste cartacee e il lavoro manuale in Active Directory
+      Users and Computers. Gli utenti con una casella istituzionale richiedono l'account,
+      lo staff tecnico approva, Cerbero crea l'account, ne gestisce scadenze e
+      disattivazione, i gruppi di risorsa e i pool di account per gli esami nei
+      laboratori. Lavora solo su un sotto-albero dedicato della directory, con un
+      account di servizio a privilegi minimi, prova a vuoto delle operazioni massive e
+      registro di audit di ogni modifica. È sviluppato dal Dipartimento di Informatica
+      dell'Università di Salerno con Django e Bootstrap Italia.
+    features:
+      - Richiesta online dell'account con verifica della casella istituzionale
+      - Approvazione da parte del personale tecnico
+      - Scadenze, avvisi e disattivazione automatici per categoria di utenti
+      - Self-service per password, stato dell'account e dati
+      - Gestione dei gruppi di risorsa e degli account d'esame
+      - Registro di audit con valori prima e dopo
+  en:
+    localisedName: Cerbero
+    shortDescription: >-
+      Request, approval and lifecycle of the Active Directory accounts of a university
+      department, with user self-service.
+    longDescription: >-
+      Cerbero replaces paper requests and manual work in Active Directory Users and
+      Computers. Users with an institutional mailbox request an account, technical staff
+      approve it, and Cerbero creates it and manages its expiration, deactivation,
+      resource groups and exam-lab account pools. It writes only to a dedicated subtree
+      of the directory, through a least-privilege service account, with dry runs of bulk
+      operations and an audit log of every change. Developed by the Department of
+      Computer Science of the University of Salerno with Django and Bootstrap Italia.
+    features:
+      - Online account requests with institutional e-mail verification
+      - Approval by technical staff
+      - Automatic expiration, notices and deactivation per user category
+      - Self-service for passwords, account status and personal data
+      - Resource groups and exam-lab accounts
+      - Audit log with values before and after
+
+legal:
+  license: MIT
+  mainCopyrightOwner: Università degli Studi di Salerno
+
+maintenance:
+  type: internal
+  contacts:
+    - name: Staff DI UniSA
+      email: admin@csedu.unisa.it
+      affiliation: Dipartimento di Informatica, Università degli Studi di Salerno
+
+localisation:
+  localisationReady: true
+  availableLanguages:
+    - IT
+    - en
+
+dependsOn:
+  proprietary:
+    - name: Microsoft Active Directory
+      versionMin: "2016"
+  open:
+    - name: PostgreSQL
+      versionMin: "18"
+    - name: Valkey
+      versionMin: "9"
