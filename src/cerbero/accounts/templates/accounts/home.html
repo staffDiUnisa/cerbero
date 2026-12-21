@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Il mio account" %}{% endblock %}
+{% block centered_container %}
+<h1 class="h2">{% blocktranslate with name=user.get_full_name|default:user.username %}Benvenuto, {{ name }}{% endblocktranslate %}</h1>
+<dl class="row mt-4">
+  <dt class="col-sm-3">{% translate "Nome utente" %}</dt><dd class="col-sm-9">{{ user.username }}</dd>
+  <dt class="col-sm-3">{% translate "Email" %}</dt><dd class="col-sm-9">{{ user.email|default:"—" }}</dd>
+  <dt class="col-sm-3">{% translate "Ruoli" %}</dt><dd class="col-sm-9" id="roles">{{ roles|join:", " }}</dd>
+</dl>
+{% endblock %}

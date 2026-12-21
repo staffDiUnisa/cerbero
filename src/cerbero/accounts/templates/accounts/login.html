@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Accesso" %}{% endblock %}
+{% block centered_container %}
+<div class="row justify-content-center">
+  <div class="col-12 col-md-8 col-lg-6">
+    <h1 class="h2 mb-4">{% translate "Accedi con l'account del dipartimento" %}</h1>
+    {% if form.non_field_errors %}
+    <div class="alert alert-danger" role="alert">{% translate "Nome utente o password non validi." %}</div>
+    {% endif %}
+    <form method="post" novalidate>
+      {% csrf_token %}
+      <div class="form-group">
+        <label for="id_username">{% translate "Nome utente" %}</label>
+        <input type="text" class="form-control" id="id_username" name="username" autocomplete="username" autocapitalize="none" required value="{{ form.username.value|default:'' }}">
+      </div>
+      <div class="form-group">
+        <label for="id_password">{% translate "Password" %}</label>
+        <input type="password" class="form-control input-password" id="id_password" name="password" autocomplete="current-password" required>
+      </div>
+      <input type="hidden" name="next" value="{{ next }}">
+      <button type="submit" class="btn btn-primary">{% translate "Accedi" %}</button>
+    </form>
+  </div>
+</div>
+{% endblock %}
