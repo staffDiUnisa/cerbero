@@ -3,96 +3,20 @@
   "permissions": {
     "defaultMode": "acceptEdits",
     "disableBypassPermissionsMode": "disable",
-    "allow": [
-      "Bash(mise run *)",
-      "Bash(mise install *)",
-      "Bash(mise trust *)",
-      "Bash(uv sync *)",
-      "Bash(uv lock *)",
-      "Bash(uv run *)",
-      "Bash(npm install *)",
-      "Bash(npm ci *)",
-      "Bash(npm run *)",
-      "Bash(git init *)",
-      "Bash(git status *)",
-      "Bash(git diff *)",
-      "Bash(git log *)",
-      "Bash(git add *)",
-      "Bash(git commit *)",
-      "Bash(git ls-remote *)",
-      "Bash(docker compose -f compose.dev.yaml *)",
-      "Bash(docker build *)",
-      "Bash(docker ps *)",
-      "Bash(docker run -i --rm italia/publiccode-parser-go *)",
-      "Bash(curl -s http://127.0.0.1:*)",
-      "Bash(ss -ltn *)"
-    ],
-    "ask": [
-      "Bash(git push *)",
-      "Bash(gh *)",
-      "Bash(docker compose -f compose.prod.yaml *)"
-    ],
-    "deny": [
-      "Bash(sudo *)",
-      "Bash(openfortivpn *)",
-      "Bash(ssh *)",
-      "Bash(scp *)",
-      "Bash(ldapmodify *)",
-      "Bash(ldapadd *)",
-      "Bash(ldapdelete *)",
-      "Bash(git push --force *)",
-      "Read(./mise.local.toml)",
-      "Read(./.env)",
-      "Read(./.env.*)",
-      "Read(./secrets/**)",
-      "Read(~/.ssh/**)",
-      "Read(~/.config/openfortivpn/**)",
-      "Read(//etc/openfortivpn/**)",
-      "Read(//etc/cerbero/**)"
-    ]
+    "allow": ["Bash(mise run *)", "Bash(mise install *)", "Bash(mise trust *)", "Bash(uv sync *)", "Bash(uv lock *)", "Bash(uv run *)", "Bash(npm install *)", "Bash(npm ci *)", "Bash(npm run *)", "Bash(git init *)", "Bash(git status *)", "Bash(git diff *)", "Bash(git log *)", "Bash(git add *)", "Bash(git commit *)", "Bash(git ls-remote *)", "Bash(docker compose -f compose.dev.yaml *)", "Bash(docker build *)", "Bash(docker ps *)", "Bash(docker run -i --rm italia/publiccode-parser-go *)", "Bash(curl -s http://127.0.0.1:*)", "Bash(ss -ltn *)"],
+    "ask": ["Bash(git push *)", "Bash(gh *)", "Bash(docker compose -f compose.prod.yaml *)"],
+    "deny": ["Bash(sudo *)", "Bash(openfortivpn *)", "Bash(ssh *)", "Bash(scp *)", "Bash(ldapmodify *)", "Bash(ldapadd *)", "Bash(ldapdelete *)", "Bash(git push --force *)", "Read(./mise.local.toml)", "Read(./.env)", "Read(./.env.*)", "Read(./secrets/**)", "Read(~/.ssh/**)", "Read(~/.config/openfortivpn/**)", "Read(//etc/openfortivpn/**)", "Read(//etc/cerbero/**)"]
   },
   "sandbox": {
     "enabled": true,
     "failIfUnavailable": true,
     "allowUnsandboxedCommands": false,
     "filesystem": {
-      "allowWrite": [
-        "~/.local/share/mise",
-        "~/.local/state/mise",
-        "~/.cache/mise",
-        "~/.local/share/uv",
-        "~/.cache/uv",
-        "~/.npm",
-        "~/.cache/pre-commit"
-      ]
+      "allowWrite": ["~/.local/share/mise", "~/.local/state/mise", "~/.cache/mise", "~/.local/share/uv", "~/.cache/uv", "~/.npm", "~/.cache/pre-commit"]
     },
-    "excludedCommands": [
-      "docker compose -f compose.dev.yaml *",
-      "docker build *",
-      "docker ps *",
-      "docker run -i --rm italia/publiccode-parser-go *",
-      "mise run dev:*",
-      "mise run test*",
-      "uv run pytest*",
-      "uv run manage.py *",
-      "curl -s *"
-    ],
+    "excludedCommands": ["docker compose -f compose.dev.yaml *", "docker build *", "docker ps *", "docker run -i --rm italia/publiccode-parser-go *", "mise run dev:up", "mise run dev:down", "mise run dev:reset-ad", "mise run dev:server", "mise run dev:worker", "mise run test", "mise run test:unit", "uv run pytest *", "uv run manage.py *", "curl -s *"],
     "network": {
-      "allowedDomains": [
-        "pypi.org",
-        "files.pythonhosted.org",
-        "registry.npmjs.org",
-        "github.com",
-        "*.githubusercontent.com",
-        "nodejs.org",
-        "mise.jdx.dev",
-        "mise-versions.jdx.dev",
-        "go.dev",
-        "dl.google.com",
-        "proxy.golang.org",
-        "sum.golang.org",
-        "storage.googleapis.com"
-      ]
+      "allowedDomains": ["pypi.org", "files.pythonhosted.org", "registry.npmjs.org", "github.com", "*.githubusercontent.com", "nodejs.org", "mise.jdx.dev", "mise-versions.jdx.dev", "go.dev", "dl.google.com", "proxy.golang.org", "sum.golang.org", "storage.googleapis.com"]
     }
   }
 }
