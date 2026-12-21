@@ -1,0 +1,68 @@
+[project]
+name = "cerbero"
+version = "0.1.0"
+description = "Gestione degli account Active Directory del Dipartimento di Informatica, Università di Salerno"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.14,<3.15"
+authors = [{ name = "Staff DI UniSA", email = "admin@csedu.unisa.it" }]
+# python-ldap is built from source: it needs the system packages
+#   Ubuntu/Debian: build-essential python3-dev libldap-dev libsasl2-dev
+# (installed by `mise run setup:system` on falco, by the CI and by docker/app/Dockerfile).
+dependencies = [
+  "django>=6.1,<6.2",            # move to 6.2 LTS in April 2027, before production
+  "design-django-theme==2.18.1",  # ships Bootstrap Italia 2.18.1: keep package.json in sync
+  "python-ldap>=3.4.8,<3.5",
+  "psycopg[binary]>=3.3,<3.4",
+  "celery[redis]>=5.7,<5.8",      # Valkey speaks the Redis protocol
+  "gunicorn>=27,<28",
+  "whitenoise>=6.12,<7",
+]
+
+[dependency-groups]
+dev = [
+  "pytest>=9.2",
+  "pytest-django>=4.14",
+  "pytest-cov>=7.1",
+  "ruff>=0.17",
+  "pre-commit>=4.7",
+]
+
+[build-system]
+requires = ["uv_build>=0.11,<0.12"]
+build-backend = "uv_build"
+
+[tool.uv]
+python-downloads = "manual"
+
+[tool.ruff]
+line-length = 100
+target-version = "py314"
+src = ["src", "tests"]
+extend-exclude = ["docker/samba/seed", "src/cerbero/*/migrations"]
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "B", "UP", "S", "DJ", "C4", "SIM", "PT", "RUF"]
+ignore = ["S101"]  # assert is fine in tests
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S105", "S106"]  # fake passwords in tests
+"src/cerbero/settings/*.py" = ["F405", "F403"]
+
+[tool.ruff.format]
+quote-style = "double"
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "cerbero.settings.test"
+pythonpath = ["src"]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers -m 'not windows_dc'"
+markers = [
+  "samba: needs the Samba AD DC of compose.dev.yaml (no VPN)",
+  "windows_dc: needs a real Windows DC (staging, or csedu via VPN); never run in CI",
+]
+
+[tool.coverage.run]
+source = ["src/cerbero"]
+branch = true

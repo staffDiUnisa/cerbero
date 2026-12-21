@@ -1,0 +1,25 @@
+# Everything ignored by git is PRIVATE: never copy it into commits, issues, PRs or logs.
+mise.local.toml
+.claude/settings.local.json
+.env
+.env.*
+!.env.example
+.dev/
+secrets/
+*.pem
+*.key
+# Python / tools
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+# Node / build output
+node_modules/
+src/cerbero/theme/static/css/bootstrap-italia.min.css
+var/
+.git/
+docs/
+tests/

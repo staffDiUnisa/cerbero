@@ -1,0 +1,67 @@
+# Tool versions and project tasks. Local values (secrets, ports, CLAUDE_CONFIG_DIR)
+# go in mise.local.toml, which git ignores: copy mise.local.toml.example.
+[tools]
+python = "3.14"
+uv = "0.11"
+node = "26"
+
+[env]
+_.python.venv = { path = ".venv", create = false }
+DJANGO_SETTINGS_MODULE = "cerbero.settings.dev"
+POSTGRES_HOST = "127.0.0.1"
+POSTGRES_PORT = "55432"
+CELERY_BROKER_URL = "redis://127.0.0.1:56379/0"
+EMAIL_HOST = "127.0.0.1"
+EMAIL_PORT = "51025"
+CERBERO_LDAP_URI = "ldaps://127.0.0.1:50636"
+CERBERO_LDAP_BASE_DN = "DC=csedu-dev,DC=internal"
+CERBERO_LDAP_MANAGED_BASE_DN = "OU=Cerbero,DC=csedu-dev,DC=internal"
+CERBERO_LDAP_UPN_SUFFIX = "csedu-dev.internal"
+CERBERO_LDAP_BIND_DN = "svc-cerbero@csedu-dev.internal"
+CERBERO_LDAP_CA_CERT_FILE = "{{config_root}}/.dev/samba/ca.pem"
+
+[tasks."setup:system"]
+description = "Install the system packages python-ldap needs (Ubuntu/Debian, asks for sudo)"
+run = "sudo apt-get install -y build-essential python3-dev libldap-dev libsasl2-dev"
+
+[tasks.setup]
+description = "Install Python and Node dependencies, git hooks"
+run = ["uv sync", "npm ci", "uv run pre-commit install"]
+
+[tasks.css]
+description = "Compile Bootstrap Italia with the DI colours"
+run = "npm run build:css"
+
+[tasks."dev:up"]
+description = "Start Postgres, Valkey, Samba AD and Mailpit"
+run = "docker compose -f compose.dev.yaml up -d --build --wait postgres valkey samba mailpit"
+
+[tasks."dev:down"]
+run = "docker compose -f compose.dev.yaml down"
+
+[tasks."dev:reset-ad"]
+description = "Recreate the Samba AD DC from scratch (fresh fake data)"
+run = "docker compose -f compose.dev.yaml up -d --force-recreate --wait samba"
+
+[tasks."dev:server"]
+run = ["uv run manage.py migrate", "uv run manage.py runserver 127.0.0.1:8000"]
+
+[tasks."dev:worker"]
+run = "uv run celery -A cerbero worker -l info --concurrency 2"
+
+[tasks.lint]
+run = ["uv run ruff check .", "uv run ruff format --check ."]
+
+[tasks.fmt]
+run = ["uv run ruff check --fix .", "uv run ruff format ."]
+
+[tasks.test]
+description = "All tests that need no VPN (unit + Samba)"
+run = "uv run pytest"
+
+[tasks."test:unit"]
+run = "uv run pytest -m 'not samba and not windows_dc'"
+
+[tasks."test:windows"]
+description = "Only against a real Windows DC (staging, or csedu read-only via VPN). Never in CI."
+run = "uv run pytest -m windows_dc"

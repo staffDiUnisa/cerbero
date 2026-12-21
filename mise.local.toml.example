@@ -1,0 +1,10 @@
+# Copy to mise.local.toml (git-ignored, private). Dev-only fake values.
+[env]
+DJANGO_SECRET_KEY = "dev-only-change-me"
+POSTGRES_PASSWORD = "cerbero-dev"
+SAMBA_ADMIN_PASSWORD = "Admin-dev-only-0"
+SAMBA_SEED_PASSWORD = "Seed-dev-only-0"        # password of every fake account
+CERBERO_LDAP_BIND_PASSWORD = "Service-dev-only-0"
+CERBERO_LDAP_WRITE_ENABLED = "true"            # allowed only on *.internal domains
+# Optional: a Claude Code profile dedicated to this project
+# CLAUDE_CONFIG_DIR = "/home/<you>/.claude-cerbero"
