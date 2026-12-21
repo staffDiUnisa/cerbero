@@ -57,7 +57,7 @@ quote-style = "double"
 DJANGO_SETTINGS_MODULE = "cerbero.settings.test"
 pythonpath = ["src"]
 testpaths = ["tests"]
-addopts = "-ra --strict-markers -m 'not windows_dc'"
+addopts = "-ra --strict-markers --ds=cerbero.settings.test -m 'not windows_dc'"
 markers = [
   "samba: needs the Samba AD DC of compose.dev.yaml (no VPN)",
   "windows_dc: needs a real Windows DC (staging, or csedu via VPN); never run in CI",
