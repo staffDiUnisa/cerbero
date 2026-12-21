@@ -1,0 +1,107 @@
+# Development and CI services. No VPN, no real directory, no real mail.
+# Usage: `mise run dev:up` (services) and `mise run dev:server` (Django on the host).
+# Ports are bound to 127.0.0.1 only; values come from mise.local.toml / CI env.
+name: cerbero-dev
+
+x-limits: &limits
+  restart: unless-stopped
+
+services:
+  postgres:
+    <<: *limits
+    image: postgres:18
+    environment:
+      POSTGRES_DB: cerbero
+      POSTGRES_USER: cerbero
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-cerbero-dev}
+    ports: ["127.0.0.1:${CERBERO_PG_PORT:-55432}:5432"]
+    volumes: [pgdata:/var/lib/postgresql]
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cerbero -d cerbero"]
+      interval: 3s
+      retries: 20
+
+  valkey:
+    <<: *limits
+    image: valkey/valkey:9
+    command: ["valkey-server", "--save", "", "--appendonly", "no"]
+    ports: ["127.0.0.1:${CERBERO_VALKEY_PORT:-56379}:6379"]
+    mem_limit: 128m
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 3s
+      retries: 20
+
+  # Disposable Samba AD DC (realm CSEDU-DEV.INTERNAL) with fake data.
+  # Every container start provisions a clean domain: `mise run dev:reset-ad`.
+  samba:
+    <<: *limits
+    build:
+      context: docker/samba
+      args:
+        BASE_IMAGE: ${SAMBA_BASE_IMAGE:-ubuntu:26.04}
+    image: cerbero-samba:dev
+    hostname: dc1
+    domainname: csedu-dev.internal
+    environment:
+      SAMBA_REALM: CSEDU-DEV.INTERNAL
+      SAMBA_DOMAIN: CSEDUDEV
+      SAMBA_ADMIN_PASSWORD: ${SAMBA_ADMIN_PASSWORD:-Admin-dev-only-0}
+      SAMBA_SEED_PASSWORD: ${SAMBA_SEED_PASSWORD:-Seed-dev-only-0}
+      SAMBA_SERVICE_PASSWORD: ${CERBERO_LDAP_BIND_PASSWORD:-Service-dev-only-0}
+    cap_add: [SYS_ADMIN]  # sysvol ACLs (xattrs); this service only
+    ports: ["127.0.0.1:${CERBERO_LDAPS_PORT:-50636}:636"]
+    volumes: ["./.dev/samba:/export"]  # receives ca.pem for LDAPS verification
+    mem_limit: 512m
+
+  mailpit:
+    <<: *limits
+    image: axllent/mailpit:v1.29
+    ports:
+      - "127.0.0.1:${CERBERO_SMTP_PORT:-51025}:1025"
+      - "127.0.0.1:${CERBERO_MAILPIT_PORT:-58025}:8025"
+    mem_limit: 64m
+
+  # Optional: the app itself in containers (`docker compose --profile app up`).
+  web:
+    profiles: [app]
+    build: {context: ., dockerfile: docker/app/Dockerfile}
+    image: cerbero:dev
+    command: ["python", "manage.py", "runserver", "0.0.0.0:8000"]
+    environment: &app-env
+      DJANGO_SETTINGS_MODULE: cerbero.settings.dev
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-dev-only-not-a-secret}
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: "5432"
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-cerbero-dev}
+      CELERY_BROKER_URL: redis://valkey:6379/0
+      EMAIL_HOST: mailpit
+      EMAIL_PORT: "1025"
+      CERBERO_LDAP_URI: ldaps://samba:636
+      CERBERO_LDAP_BASE_DN: DC=csedu-dev,DC=internal
+      CERBERO_LDAP_MANAGED_BASE_DN: OU=Cerbero,DC=csedu-dev,DC=internal
+      CERBERO_LDAP_UPN_SUFFIX: csedu-dev.internal
+      CERBERO_LDAP_BIND_DN: svc-cerbero@csedu-dev.internal
+      CERBERO_LDAP_BIND_PASSWORD: ${CERBERO_LDAP_BIND_PASSWORD:-Service-dev-only-0}
+      CERBERO_LDAP_CA_CERT_FILE: /export/ca.pem
+    volumes: ["./.dev/samba:/export:ro"]
+    ports: ["127.0.0.1:${CERBERO_WEB_PORT:-58000}:8000"]
+    depends_on:
+      postgres: {condition: service_healthy}
+      valkey: {condition: service_healthy}
+      samba: {condition: service_healthy}
+    mem_limit: 512m
+
+  worker:
+    profiles: [app]
+    image: cerbero:dev
+    command: ["celery", "-A", "cerbero", "worker", "-l", "info", "--concurrency", "2"]
+    environment: *app-env
+    volumes: ["./.dev/samba:/export:ro"]
+    depends_on:
+      web: {condition: service_started}
+    mem_limit: 384m
+
+volumes:
+  pgdata:
