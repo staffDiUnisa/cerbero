@@ -8,6 +8,6 @@
   },
   "devDependencies": {
     "bootstrap-italia": "2.18.1",
-    "sass": "^1.81.0"
+    "sass": "^2.1.0"
   }
 }
